@@ -21,6 +21,7 @@ jobs:
           git config user.email "pr@logibridge.kr"
           git add search/index.json
           git diff --cached --quiet || git commit -m "search index $(date -u +%F)"
+          git pull --rebase origin main
           git push
       - name: purge jsdelivr
         run: curl -s "https://purge.jsdelivr.net/gh/logibridgekorea-wq/logibridge-web@main/search/index.json" || true
