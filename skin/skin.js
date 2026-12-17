@@ -110,7 +110,7 @@ function dir(){var cfg=DIR[P];if(!cfg||d.getElementById('lbd'))return;var page=d
  if(hero)hero.classList.add('lb-dirhero');
  var bar=el('div','lbd');bar.id='lbd';
  bar.innerHTML='<div class="w"><label class="q"><input type="search" placeholder="'+cfg.ph+'" aria-label="목록 검색"><span class="cnt"></span></label>'+(cfg.seg?'<span class="seg"><b>목록으로 보기</b><a href="/tbm">공급망 전시관으로 보기 →</a></span>':'')+'<a class="y" href="'+cfg.cta[1]+'">'+cfg.cta[0]+'</a></div>';
- if(hero&&hero.parentNode)hero.parentNode.insertBefore(bar,hero.nextSibling);else page.insertBefore(bar,page.firstChild);
+ if(hero){bar.style.position='relative';bar.style.zIndex='2';bar.style.borderTop='0';hero.appendChild(bar)}else page.insertBefore(bar,page.firstChild);
  var inp=bar.querySelector('input'),cnt=bar.querySelector('.cnt');
  function f(){var q=inp.value.trim().toLowerCase(),n=0,all=d.querySelectorAll('.shopProductWrapper');[].forEach.call(all,function(c){var m=!q||c.textContent.toLowerCase().indexOf(q)>-1;c.style.display=m?'':'none';if(m)n++});cnt.textContent=q?n+cfg.u:'전체 '+all.length+cfg.u}
  inp.addEventListener('input',f);f();return true}
