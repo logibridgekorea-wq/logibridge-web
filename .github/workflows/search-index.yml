@@ -1,0 +1,26 @@
+name: search-index
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 18 * * *"   # 03:17 KST daily
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python search/build_index.py
+      - name: commit
+        run: |
+          git config user.name "lb-indexer"
+          git config user.email "pr@logibridge.kr"
+          git add search/index.json
+          git diff --cached --quiet || git commit -m "search index $(date -u +%F)"
+          git push
+      - name: purge jsdelivr
+        run: curl -s "https://purge.jsdelivr.net/gh/logibridgekorea-wq/logibridge-web@main/search/index.json" || true
