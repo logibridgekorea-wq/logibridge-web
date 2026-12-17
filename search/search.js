@@ -15,7 +15,7 @@ var css=''+
 '#lbsr *{box-sizing:border-box}'+
 '#lbsr .hd{background:#0b2a2e;color:#fff;padding:56px 0 30px}'+
 '#lbsr .w{max-width:1080px;margin:0 auto;padding:0 24px}'+
-'#lbsr .ey{font-size:12px;letter-spacing:.18em;color:#ffcd00;font-weight:700;margin:0 0 12px}'+
+'#lbsr .ey{font-size:14px;letter-spacing:-.01em;color:#ffcd00;font-weight:600;margin:0 0 12px}'+
 '#lbsr h1{font-family:'+SF+';font-size:clamp(26px,3.4vw,38px);font-weight:700;line-height:1.25;margin:0 0 22px;color:#fff;letter-spacing:-.01em}'+
 '#lbsr form{display:flex;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.18)}'+
 '#lbsr input{flex:1;min-width:0;border:0;outline:0;padding:17px 20px;font:500 17px/1.3 '+F+';color:#0f1a1c;background:#fff}'+
@@ -111,7 +111,7 @@ function mount(){
   var st=d.createElement('style');st.id='lbsr-css';st.textContent=css;d.head.appendChild(st);
   root=d.createElement('div');root.id='lbsr';
   var q0='';try{q0=new URLSearchParams(location.search).get('keyword')||''}catch(e){}
-  root.innerHTML='<div class="hd"><div class="w"><p class="ey">LOGIBRIDGE SEARCH</p><h1>물류의 모든 기록을 검색합니다</h1>'+
+  root.innerHTML='<div class="hd"><div class="w"><p class="ey">로지브릿지 통합 검색</p><h1>물류의 모든 기록을 검색합니다</h1>'+
    '<form role="search"><input type="search" name="keyword" autocomplete="off" placeholder="기업명·키워드 (예: CJ대한통운, 풀필먼트, 안전운임)" aria-label="사이트 검색"><button type="submit">검색</button></form>'+
    '<div class="chips">'+CHIPS.map(function(c){return '<a data-q="'+esc(c)+'">'+esc(c)+'</a>'}).join('')+'</div></div></div>'+
    '<div class="w"><div class="tabs" role="tablist"></div><div class="res"></div></div>';
