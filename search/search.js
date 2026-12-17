@@ -7,7 +7,7 @@ var IMG='https://contents.sixshop.com/uploadedFiles/92231/';
 var F='"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';
 var SF='"Noto Serif KR","Nanum Myeongjo",serif';
 var T={n:'뉴스',a:'콘텐츠',l:'뉴스레터',c:'물류기업',e:'전문가',k:'교육',g:'English'};
-var ORDER=['all','n','a','l','c','e','k','g'];
+var ORDER=['all','img','n','a','l','c','e','k','g'];
 var CHIPS=['CJ대한통운','쿠팡','풀필먼트','콜드체인','포워딩','해운','항공화물','물류센터','택배','관세','안전운임','AI'];
 var css=''+
 '#displayCanvas>*:not(#lbsr){display:none!important}'+
@@ -40,7 +40,7 @@ var css=''+
 '#lbsr p{font-size:14.5px;line-height:1.65;color:#5b6b6e;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'+
 '#lbsr mark{background:rgba(255,205,0,.38);color:inherit;padding:0 1px}'+
 '#lbsr .th{flex:none;width:132px;height:88px;border-radius:8px;background:#f3f6f5 center/cover no-repeat;border:1px solid #e9eeed}'+
-'#lbsr .more{display:block;margin:28px auto 70px;border:1px solid #0b2a2e;background:#fff;color:#0b2a2e;font:700 15px '+F+';padding:14px 34px;border-radius:999px;cursor:pointer}'+
+'#lbsr .gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;margin:18px 0 8px}#lbsr .gr a{text-decoration:none;color:inherit;display:block}#lbsr .gr .gi{aspect-ratio:4/3;border-radius:8px;background:#f3f6f5 center/cover no-repeat;border:1px solid #e9eeed;transition:transform .2s}#lbsr .gr a:hover .gi{transform:translateY(-2px)}#lbsr .gr b{display:block;font:600 13.5px/1.45 '+F+';margin-top:8px;color:#0f1a1c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#lbsr .gr small{font-size:11.5px;color:#0e6f63;font-weight:700}@media(max-width:640px){#lbsr .gr{grid-template-columns:repeat(2,1fr);gap:12px}}'+'#lbsr .more{display:block;margin:28px auto 70px;border:1px solid #0b2a2e;background:#fff;color:#0b2a2e;font:700 15px '+F+';padding:14px 34px;border-radius:999px;cursor:pointer}'+
 '#lbsr .more:hover{background:#0b2a2e;color:#fff}'+
 '#lbsr .empty{padding:60px 0 90px;text-align:center;color:#5b6b6e;font-size:15.5px;line-height:1.8}'+
 '#lbsr .empty b{color:#0b2a2e}'+
@@ -83,12 +83,13 @@ function render(){
     box.innerHTML='<div class="meta">검색어를 입력하세요. 뉴스·콘텐츠·뉴스레터·물류기업·전문가·교육 <b>'+rows.length.toLocaleString()+'건</b>을 한 번에 찾습니다.</div><div class="meta" style="margin-top:22px"><b>최신 뉴스</b></div><ol>'+recent.map(function(r){return item(r,[])}).join('')+'</ol>';
     root.querySelector('.tabs').innerHTML='';return;
   }
-  var cnt={all:res.length};res.forEach(function(r){cnt[r[3]]=(cnt[r[3]]||0)+1});
-  root.querySelector('.tabs').innerHTML=ORDER.filter(function(k){return k==='all'||cnt[k]}).map(function(k){return '<button data-t="'+k+'" class="'+(state.tab===k?'on':'')+'">'+(k==='all'?'전체':T[k])+'<small>'+(cnt[k]||0)+'</small></button>'}).join('');
-  var list=state.tab==='all'?res:res.filter(function(r){return r[3]===state.tab});
+  var cnt={all:res.length,img:0};res.forEach(function(r){cnt[r[3]]=(cnt[r[3]]||0)+1;if(r[4])cnt.img++});if(state.tab!=='all'&&!cnt[state.tab])state.tab='all';
+  root.querySelector('.tabs').innerHTML=ORDER.filter(function(k){return k==='all'||cnt[k]}).map(function(k){return '<button data-t="'+k+'" class="'+(state.tab===k?'on':'')+'">'+(k==='all'?'전체':k==='img'?'이미지':T[k])+'<small>'+(cnt[k]||0)+'</small></button>'}).join('');
+  var list=state.tab==='all'?res:state.tab==='img'?res.filter(function(r){return r[4]}):res.filter(function(r){return r[3]===state.tab});
   if(!list.length){box.innerHTML='<div class="empty"><b>“'+esc(q)+'”</b>에 대한 결과가 없습니다.<br>띄어쓰기를 바꾸거나 더 짧은 단어로 검색해 보세요.<br><br>찾는 물류기업이 없다면 <a href="/guide">우리 회사 무료 등록하기 →</a></div>';return}
-  box.innerHTML='<div class="meta"><b>“'+esc(q)+'”</b> 검색 결과 '+list.length.toLocaleString()+'건</div><ol>'+list.slice(0,state.shown).map(function(r){return item(r,toks)}).join('')+'</ol>'+(list.length>state.shown?'<button class="more">결과 더 보기 ('+(list.length-state.shown).toLocaleString()+'건 남음)</button>':'');
+  box.innerHTML='<div class="meta"><b>“'+esc(q)+'”</b> 검색 결과 '+list.length.toLocaleString()+'건</div>'+(state.tab==='img'?'<div class="gr">'+list.slice(0,state.shown).map(gitem).join('')+'</div>':'<ol>'+list.slice(0,state.shown).map(function(r){return item(r,toks)}).join('')+'</ol>')+(list.length>state.shown?'<button class="more">결과 더 보기 ('+(list.length-state.shown).toLocaleString()+'건 남음)</button>':'');
 }
+function gitem(r){var img=/^https?:/.test(r[4])?r[4]:IMG+r[4];return '<a href="'+url(r)+'"><div class="gi" style="background-image:url(\''+esc(img)+'\')"></div><small>'+T[r[3]]+'</small><b>'+esc(r[1])+'</b></a>'}
 function item(r,toks){
   var img=r[4]?(/^https?:/.test(r[4])?r[4]:IMG+r[4]):'';
   return '<li><a href="'+url(r)+'"><div class="tx"><span class="tg">'+T[r[3]]+'</span><h3>'+hl(r[1],toks)+'</h3>'+(r[2]?'<p>'+hl(r[2],toks)+'</p>':'')+'</div>'+(img?'<div class="th" style="background-image:url(\''+esc(img)+'\')"></div>':'')+'</a></li>';
@@ -98,8 +99,8 @@ function run(q,push){state.q=q;state.tab='all';state.shown=20;if(rows)res=search
   d.title=(q?q+' 검색 | ':'검색 | ')+'로지브릿지(LOGIBRIDGE)';}
 
 function load(i){
-  i=i||0;if(i>=IDX.length){root.querySelector('.res').innerHTML='<div class="empty">검색 색인을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</div>';return}
-  fetch(IDX[i],{cache:'default'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  i=i||0;if(i>=IDX.length){root.querySelector('.res').innerHTML='<div class="empty">검색 데이터를 불러오는 중입니다. 잠시만 기다려 주세요…</div>';setTimeout(function(){load(0)},15000);return}
+  fetch(IDX[i]+(i?'?v='+Math.floor(Date.now()/3e5):'')).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
     rows=j.rows;rows.forEach(function(r){r._t=norm(r[1]);r._d=norm(r[2])});res=search(state.q);render();
   }).catch(function(){load(i+1)});
 }
@@ -115,7 +116,7 @@ function mount(){
    '<div class="chips">'+CHIPS.map(function(c){return '<a data-q="'+esc(c)+'">'+esc(c)+'</a>'}).join('')+'</div></div></div>'+
    '<div class="w"><div class="tabs" role="tablist"></div><div class="res"></div></div>';
   dc.insertBefore(root,dc.firstChild);
-  var inp=root.querySelector('input');inp.value=q0;state.q=q0;
+  var inp=root.querySelector('input');inp.value=q0;state.q=q0;try{var tb=new URLSearchParams(location.search).get('tab');if(tb&&ORDER.indexOf(tb)>-1)state.tab=tb}catch(e){}
   var tmr;inp.addEventListener('input',function(){clearTimeout(tmr);tmr=setTimeout(function(){run(inp.value)},180)});
   root.querySelector('form').addEventListener('submit',function(e){e.preventDefault();run(inp.value);inp.blur()});
   root.addEventListener('click',function(e){var c=e.target.closest('[data-q]');if(c){inp.value=c.getAttribute('data-q');run(inp.value);return}
