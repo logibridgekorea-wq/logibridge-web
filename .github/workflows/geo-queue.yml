@@ -1,0 +1,26 @@
+name: geo-queue
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "5 0 * * *"   # 09:05 KST daily
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python geo/fetch_src.py
+      - name: commit
+        run: |
+          git config user.name "lb-geo"
+          git config user.email "pr@logibridge.kr"
+          touch geo/done.txt geo/skip.txt
+          git add geo/queue.json geo/done.txt geo/skip.txt
+          git diff --cached --quiet || git commit -m "geo queue $(date -u +%F)"
+          git pull --rebase origin main
+          git push
