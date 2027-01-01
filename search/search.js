@@ -52,7 +52,7 @@ var css=''+
 
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function norm(s){return String(s||'').toLowerCase().replace(/\s+/g,'')}
-function url(r){return (r[0].charAt(0)==='b'?'/blogPost/':'/product/')+r[0].slice(2)}
+function url(r){return (r[0].charAt(0)==='b'?'/posts/':'/products/')+r[0].slice(2)}
 function num(r){var m=r[0].match(/(\d+)$/);return m?+m[1]:0}
 
 var rows=null,state={q:'',tab:'all',shown:20},res=[],root;
