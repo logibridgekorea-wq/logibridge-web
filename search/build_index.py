@@ -6,7 +6,7 @@
 - URLs: /products/<slug>, /posts/<slug>  (was /product/<id>, /blogPost/<id>)
 - post pages carry the real title in og:title; <title> can be generic
 """
-import html, json, re, sys, concurrent.futures as cf, urllib.request
+import html, json, re, sys, concurrent.futures as cf, urllib.request, urllib.parse
 
 BASE = "https://logibridge.kr"
 UA = {"User-Agent": "LogibridgeSearchIndexer/1.1 (+https://logibridge.kr)"}
@@ -15,6 +15,7 @@ MIN_ROWS = 1000
 
 
 def get(url, limit=None):
+    url = urllib.parse.quote(url, safe=":/?&=%#")  # Korean slugs in sitemap
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=30) as r:
         if limit is None:
@@ -96,6 +97,7 @@ def main():
                 paths += locs(sm)
     else:
         paths = [re.sub(r"https?://[^/]+", "", u) for u in re.findall(r"<loc>([^<]+)</loc>", top)]
+    paths = [urllib.parse.unquote(html.unescape(p)) for p in paths]
     paths = sorted({p for p in paths if re.match(r"^/(products|posts)/[^/]+$", p)})
     print("sitemap paths", len(paths))
     with cf.ThreadPoolExecutor(12) as ex:
